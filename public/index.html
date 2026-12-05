@@ -95,30 +95,33 @@
 
     /* ── Tema luminoasă (hârtie caldă) ── */
     [data-theme="light"] {
-      --gold: #9a7b1f;
-      --gold-light: #b8963f;
-      --gold-rgb: 154, 123, 31;
-      --dark: #efe6d2;
-      --darker: #faf6ec;
+      --gold: #8a6d1a;
+      --gold-light: #a8862c;
+      --gold-rgb: 138, 109, 26;
+      --dark: #f6f6f6;        /* fundal header */
+      --darker: #ffffff;      /* fundal pagină */
       --card-bg: #ffffff;
-      --text: #2b2419;
-      --text-dim: #6d6353;
-      --accent: #8a6b16;
-      --border: #d8cdb6;
-      --border-soft: #e6dcc7;
-      --surface-hover: #f2ead9;
-      --sel-bg: rgba(0,0,0,0.05);
-      --sel-border: rgba(0,0,0,0.22);
-      --sunken-bg: rgba(0,0,0,0.04);
+      --text: #1b1b1b;
+      --text-dim: #5f5f5f;
+      --accent: #7d6217;
+      --border: #e2e2e2;
+      --border-soft: #ededed;
+      --surface-hover: #f3f3f3;
+      --sel-bg: rgba(0,0,0,0.04);
+      --sel-border: rgba(0,0,0,0.18);
+      --sunken-bg: rgba(0,0,0,0.03);
       --success: #2e7d32;
       --danger: #c62828;
       --danger-strong: #b71c1c;
       --pulse-edge: #c9a84c;
       --on-gold: #ffffff;
-      --theme-shadow: 0 2px 10px rgba(90,70,20,0.15);
+      --theme-shadow: 0 1px 4px rgba(0,0,0,0.10);
     }
     /* comutare lină la schimbarea temei */
     body, header, .card, .verse, input, button, select, .cal-day { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+    [data-theme="light"] .cal-day,
+    [data-theme="light"] .sinaxar-card,
+    [data-theme="light"] .suggestions { box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     @media (prefers-reduced-motion: reduce) { body, header, .card, .verse, input, button, select, .cal-day { transition: none; } }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -577,32 +580,22 @@
     .footer-linkedin:hover { filter: brightness(1.15); transform: translateY(-1px); }
     .footer-linkedin:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(8, 102, 195, .5); }
   
-    /* ── Buton comutare temă (colț dreapta sus) ── */
-    header { position: relative; }
-    /* loc liber în colțul dreapta sus pentru butonul de temă */
-    header .container { padding-right: 68px; }
+    /* ── Comutator temă: mic, inline în footer ── */
     .theme-toggle {
-      position: absolute;
-      top: 14px;
-      right: 0;
-      width: 44px; height: 44px;
-      display: inline-flex; align-items: center; justify-content: center;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-bg);
-      color: var(--gold);
-      font-size: 1.2em; line-height: 1;
-      cursor: pointer;
-      box-shadow: var(--theme-shadow);
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 7px; margin-left: 2px;
+      font-family: inherit; font-size: 0.95em; line-height: 1.5;
+      background: transparent; color: var(--gold);
+      border: 1px solid var(--border); border-radius: 4px;
+      cursor: pointer; vertical-align: baseline;
       -webkit-tap-highlight-color: transparent;
+      position: relative;
     }
+    /* zonă de atingere generoasă pe touch, fără să schimbe aspectul */
+    .theme-toggle::after { content: ''; position: absolute; inset: -9px -4px; }
     .theme-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     @media (hover: hover) {
       .theme-toggle:hover { border-color: var(--gold); background: var(--surface-hover); }
-    }
-    @media (max-width: 700px) {
-      .theme-toggle { top: 10px; right: 10px; width: 40px; height: 40px; font-size: 1.05em; }
-      header .container { padding-right: 58px; }
     }
   </style>
 </head>
@@ -627,8 +620,7 @@
         <div class="suggestions" id="suggestions"></div>
       </div>
     </div>
-    <button class="theme-toggle" id="themeToggle" type="button"
-              aria-label="Comută tema luminos/întunecat" title="Comută tema luminos/întunecat">☀️</button>
+    
       </header>
 
   <main class="container" id="app">
@@ -647,6 +639,8 @@
         <a href="/calendar" data-spa>📅 Calendar</a> ·
         <a href="/api/books">API</a> ·
         Sursă: <a href="https://www.bibliaortodoxa.ro" target="_blank">bibliaortodoxa.ro</a>
+        · <button class="theme-toggle" id="themeToggle" type="button"
+                aria-label="Comută tema luminos/întunecat" title="Comută tema luminos/întunecat">☀️ Mod luminos</button>
       </p>
       <p style="margin-top: 8px; font-size: 0.85em; color: var(--text-dim)">
         Făcută cu ❤️ de <strong>Darian Marius Chircă</strong><a
@@ -1661,7 +1655,7 @@
       if (theme === 'light') root.setAttribute('data-theme', 'light');
       else root.removeAttribute('data-theme');
       var light = theme === 'light';
-      btn.textContent = light ? '🌙' : '☀️';
+      btn.textContent = light ? '🌙 Mod întunecat' : '☀️ Mod luminos';
       btn.setAttribute('title', light ? 'Comută pe modul întunecat' : 'Comută pe modul luminos');
       btn.setAttribute('aria-label', light ? 'Comută pe modul întunecat' : 'Comută pe modul luminos');
       btn.setAttribute('aria-pressed', light ? 'true' : 'false');
