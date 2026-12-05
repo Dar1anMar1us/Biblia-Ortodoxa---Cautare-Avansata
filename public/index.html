@@ -2,6 +2,13 @@
 <html lang="ro">
 <head>
   <meta charset="utf-8">
+  <script>
+    // aplică tema înainte de prima randare (fără flash)
+    (function(){ try { var t = localStorage.getItem('bible-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch(e){} })();
+  </script>
+  
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Primary Meta Tags -->
@@ -64,13 +71,55 @@
     :root {
       --gold: #c9a84c;
       --gold-light: #e8d48b;
+      --gold-rgb: 201, 168, 76;
       --dark: #1a1a2e;
       --darker: #12121f;
       --card-bg: #1e1e36;
       --text: #e8e0d0;
       --text-dim: #9990a0;
       --accent: #d4a843;
+      /* variabile semantice — suprascrise de tema light */
+      --border: var(--border);
+      --border-soft: var(--border-soft);
+      --surface-hover: var(--surface-hover);
+      --sel-bg: var(--sel-bg);
+      --sel-border: var(--sel-border);
+      --sunken-bg: var(--sunken-bg);
+      --success: var(--success);
+      --danger: var(--danger);
+      --danger-strong: #ff5252;
+      --pulse-edge: var(--pulse-edge);
+      --on-gold: #000;
+      --theme-shadow: 0 2px 10px rgba(0,0,0,0.35);
     }
+
+    /* ── Tema luminoasă (hârtie caldă) ── */
+    [data-theme="light"] {
+      --gold: #9a7b1f;
+      --gold-light: #b8963f;
+      --gold-rgb: 154, 123, 31;
+      --dark: #efe6d2;
+      --darker: #faf6ec;
+      --card-bg: #ffffff;
+      --text: #2b2419;
+      --text-dim: #6d6353;
+      --accent: #8a6b16;
+      --border: #d8cdb6;
+      --border-soft: #e6dcc7;
+      --surface-hover: #f2ead9;
+      --sel-bg: rgba(0,0,0,0.05);
+      --sel-border: rgba(0,0,0,0.22);
+      --sunken-bg: rgba(0,0,0,0.04);
+      --success: #2e7d32;
+      --danger: #c62828;
+      --danger-strong: #b71c1c;
+      --pulse-edge: #c9a84c;
+      --on-gold: #ffffff;
+      --theme-shadow: 0 2px 10px rgba(90,70,20,0.15);
+    }
+    /* comutare lină la schimbarea temei */
+    body, header, .card, .verse, input, button, select, .cal-day { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+    @media (prefers-reduced-motion: reduce) { body, header, .card, .verse, input, button, select, .cal-day { transition: none; } }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: 'Georgia', 'Times New Roman', serif;
@@ -101,29 +150,31 @@
     .search-box { flex: 1; min-width: 250px; position: relative; }
     .search-box form { display: flex; gap: 8px; }
     .search-box input {
-      flex: 1; padding: 10px 14px; border: 1px solid #333; border-radius: 6px;
+      flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px;
       background: var(--darker); color: var(--text); font-size: 1em;
       font-family: inherit;
     }
     .search-box input:focus { outline: none; border-color: var(--gold); }
     .search-box button {
-      padding: 10px 20px; background: var(--gold); color: #000;
+      padding: 10px 20px; background: var(--gold); color: var(--on-gold);
       border: none; border-radius: 6px; cursor: pointer; font-weight: bold;
       font-family: inherit;
+      flex: 0 0 auto;            /* nu se turtește când e puțin loc */
+      white-space: nowrap;
     }
     .search-box button:hover { background: var(--gold-light); }
 
     /* Search suggestions */
     .suggestions {
       position: absolute; top: 100%; left: 0; right: 0; z-index: 100;
-      background: var(--card-bg); border: 1px solid #333; border-radius: 0 0 6px 6px;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 0 0 6px 6px;
       display: none; max-height: 250px; overflow-y: auto;
     }
     .suggestions div {
-      padding: 8px 14px; cursor: pointer; border-bottom: 1px solid #2a2a3e;
+      padding: 8px 14px; cursor: pointer; border-bottom: 1px solid var(--border-soft);
       font-size: 0.9em;
     }
-    .suggestions div:hover { background: #2a2a4e; }
+    .suggestions div:hover { background: var(--surface-hover); }
     .suggestions .ref { color: var(--gold); font-size: 0.8em; }
     .suggestions .preview { color: var(--text-dim); }
 
@@ -137,7 +188,7 @@
     /* Book list (homepage) */
     .testament-section { margin-bottom: 30px; }
     .testament-title {
-      font-size: 1.3em; color: var(--gold); border-bottom: 1px solid #333;
+      font-size: 1.3em; color: var(--gold); border-bottom: 1px solid var(--border);
       padding-bottom: 8px; margin-bottom: 12px; text-transform: uppercase;
       letter-spacing: 2px;
     }
@@ -152,14 +203,14 @@
       border: 1px solid transparent;
     }
     .book-card:hover {
-      border-color: var(--gold); background: #252545;
+      border-color: var(--gold); background: var(--surface-hover);
     }
     .book-card .name { font-size: 0.95em; }
     .book-card .meta { font-size: 0.75em; color: var(--text-dim); margin-top: 3px; }
 
     /* Chapter view */
     .chapter-header {
-      margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #333;
+      margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border);
     }
     .chapter-header h1 { font-size: 1.5em; color: var(--gold); }
     .chapter-header .subtitle { color: var(--text-dim); font-size: 0.9em; margin-top: 4px; }
@@ -169,13 +220,13 @@
     .chapter-nav a {
       display: inline-block; padding: 4px 10px; border-radius: 4px;
       background: var(--card-bg); color: var(--text); text-decoration: none;
-      font-size: 0.85em; border: 1px solid #333;
+      font-size: 0.85em; border: 1px solid var(--border);
     }
-    .chapter-nav a.active { background: var(--gold); color: #000; border-color: var(--gold); }
+    .chapter-nav a.active { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
     .chapter-nav a:hover:not(.active) { border-color: var(--gold); }
     .chapter-nav a.disabled { opacity: 0.3; pointer-events: none; cursor: default; }
     .chapter-nav select {
-      background: var(--card-bg); color: var(--text); border: 1px solid #333;
+      background: var(--card-bg); color: var(--text); border: 1px solid var(--border);
       border-radius: 4px; padding: 4px 10px; font-size: 0.9em; font-family: inherit;
       cursor: pointer; min-width: 140px;
     }
@@ -187,7 +238,7 @@
       padding: 10px 14px; border-radius: 4px; margin-bottom: 4px;
       transition: 0.2s;
     }
-    .verse:hover { background: rgba(201, 168, 76, 0.05); }
+    .verse:hover { background: rgba(var(--gold-rgb), 0.05); }
     .verse .num {
       color: var(--gold); font-weight: bold; margin-right: 8px;
       display: inline-block; min-width: 24px;
@@ -197,7 +248,7 @@
     /* Search results */
     .result {
       background: var(--card-bg); padding: 14px 18px; border-radius: 6px;
-      margin-bottom: 10px; border: 1px solid #2a2a3e;
+      margin-bottom: 10px; border: 1px solid var(--border-soft);
     }
     .result:hover { border-color: var(--gold); }
     .result .ref {
@@ -206,7 +257,7 @@
     }
     .result .ref:hover { text-decoration: underline; }
     .result .text { margin-top: 6px; line-height: 1.6; }
-    .result .text mark { background: rgba(201, 168, 76, 0.3); color: var(--gold-light); padding: 1px 3px; border-radius: 2px; }
+    .result .text mark { background: rgba(var(--gold-rgb), 0.3); color: var(--gold-light); padding: 1px 3px; border-radius: 2px; }
     .result .meta { margin-top: 6px; font-size: 0.8em; color: var(--text-dim); }
     .results-count { margin-bottom: 15px; color: var(--text-dim); }
     .empty-state { text-align: center; padding: 60px 20px; color: var(--text-dim); }
@@ -218,7 +269,7 @@
     }
     .facet {
       background: var(--card-bg); padding: 5px 12px; border-radius: 20px;
-      font-size: 0.85em; cursor: pointer; border: 1px solid #333;
+      font-size: 0.85em; cursor: pointer; border: 1px solid var(--border);
       color: var(--text); text-decoration: none;
     }
     .facet:hover { border-color: var(--gold); }
@@ -230,16 +281,16 @@
     }
     .pagination a {
       padding: 6px 14px; border-radius: 4px; background: var(--card-bg);
-      color: var(--text); text-decoration: none; border: 1px solid #333;
+      color: var(--text); text-decoration: none; border: 1px solid var(--border);
     }
     .pagination a:hover { border-color: var(--gold); }
-    .pagination a.active { background: var(--gold); color: #000; border-color: var(--gold); }
+    .pagination a.active { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
     .pagination a.disabled { opacity: 0.3; pointer-events: none; }
 
     /* Footer */
     footer {
       text-align: center; padding: 30px 0; color: var(--text-dim);
-      font-size: 0.85em; border-top: 1px solid #222; margin-top: 40px;
+      font-size: 0.85em; border-top: 1px solid var(--border-soft); margin-top: 40px;
     }
     footer a { color: var(--gold); text-decoration: none; }
 
@@ -255,7 +306,7 @@
     }
     .loader-ring {
       width: 48px; height: 48px;
-      border: 2px solid rgba(201, 168, 76, 0.15);
+      border: 2px solid rgba(var(--gold-rgb), 0.15);
       border-top-color: var(--gold);
       border-right-color: var(--gold);
       border-radius: 50%;
@@ -277,16 +328,16 @@
     .loading { text-align: center; padding: 60px 20px; color: var(--text-dim); }
 
     /* Verse highlighting in URL fragments */
-    :target { background: rgba(201, 168, 76, 0.15); border-left: 3px solid var(--gold); }
-    .verse:target { background: rgba(201, 168, 76, 0.15); border-left: 3px solid var(--gold); }
+    :target { background: rgba(var(--gold-rgb), 0.15); border-left: 3px solid var(--gold); }
+    .verse:target { background: rgba(var(--gold-rgb), 0.15); border-left: 3px solid var(--gold); }
 
     /* Pulse animation for search-navigated verses */
     @keyframes pulse-highlight {
-      0% { background: rgba(201, 168, 76, 0.5); border-left: 3px solid var(--gold); box-shadow: 0 0 12px rgba(201, 168, 76, 0.4); }
-      25% { background: rgba(201, 168, 76, 0.7); border-left: 3px solid var(--gold-light); box-shadow: 0 0 20px rgba(201, 168, 76, 0.6); }
-      50% { background: rgba(201, 168, 76, 0.8); border-left: 3px solid #ffd700; box-shadow: 0 0 28px rgba(201, 168, 76, 0.7); }
-      75% { background: rgba(201, 168, 76, 0.4); border-left: 3px solid var(--gold); box-shadow: 0 0 12px rgba(201, 168, 76, 0.3); }
-      100% { background: rgba(201, 168, 76, 0.15); border-left: 3px solid var(--gold); box-shadow: none; }
+      0% { background: rgba(var(--gold-rgb), 0.5); border-left: 3px solid var(--gold); box-shadow: 0 0 12px rgba(var(--gold-rgb), 0.4); }
+      25% { background: rgba(var(--gold-rgb), 0.7); border-left: 3px solid var(--gold-light); box-shadow: 0 0 20px rgba(var(--gold-rgb), 0.6); }
+      50% { background: rgba(var(--gold-rgb), 0.8); border-left: 3px solid var(--pulse-edge); box-shadow: 0 0 28px rgba(var(--gold-rgb), 0.7); }
+      75% { background: rgba(var(--gold-rgb), 0.4); border-left: 3px solid var(--gold); box-shadow: 0 0 12px rgba(var(--gold-rgb), 0.3); }
+      100% { background: rgba(var(--gold-rgb), 0.15); border-left: 3px solid var(--gold); box-shadow: none; }
     }
     .verse.pulse {
       animation: pulse-highlight 1.5s ease-out forwards;
@@ -297,17 +348,17 @@
 
     /* Save button */
     .save-btn {
-      background: var(--card-bg); color: var(--text); border: 1px solid #333;
+      background: var(--card-bg); color: var(--text); border: 1px solid var(--border);
       padding: 5px 12px; border-radius: 4px; cursor: pointer;
       font-size: 0.85em; font-family: inherit; transition: 0.2s;
     }
     .save-btn:hover { border-color: var(--gold); color: var(--gold); }
-    .save-btn.saved { border-color: #4caf50; color: #4caf50; }
+    .save-btn.saved { border-color: var(--success); color: var(--success); }
     .save-btn:disabled { opacity: 0.5; cursor: default; }
     .save-status { font-size: 0.8em; color: var(--text-dim); line-height: 30px; }
-    .saved-chapter { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: var(--card-bg); border-radius: 3px; font-size: 0.85em; border: 1px solid #333; margin: 2px; }
-    .saved-chapter .del { cursor: pointer; color: #e57373; margin-left: 2px; }
-    .saved-chapter .del:hover { color: #ff0000; }
+    .saved-chapter { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: var(--card-bg); border-radius: 3px; font-size: 0.85em; border: 1px solid var(--border); margin: 2px; }
+    .saved-chapter .del { cursor: pointer; color: var(--danger); margin-left: 2px; }
+    .saved-chapter .del:hover { color: var(--danger-strong); }
     .saved-book { margin-bottom: 15px; }
     .saved-book-title { color: var(--gold); margin-bottom: 6px; font-size: 1em; }
 
@@ -324,8 +375,8 @@
       border: 1px solid transparent; transition: 0.2s;
       font-size: 0.9em;
     }
-    .nav-tab:hover { color: var(--gold); border-color: #333; }
-    .nav-tab.active { color: var(--gold); border-color: var(--gold); background: rgba(201,168,76,0.1); }
+    .nav-tab:hover { color: var(--gold); border-color: var(--border); }
+    .nav-tab.active { color: var(--gold); border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
 
     /* Calendar styles */
     .cal-nav {
@@ -333,7 +384,7 @@
       gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
     }
     .cal-nav button, .cal-nav select {
-      background: var(--card-bg); color: var(--text); border: 1px solid #333;
+      background: var(--card-bg); color: var(--text); border: 1px solid var(--border);
       border-radius: 4px; padding: 6px 10px; font-size: 0.95em;
       cursor: pointer; font-family: inherit;
     }
@@ -356,58 +407,58 @@
     }
     .cal-day {
       text-align: center; padding: 8px 4px; border-radius: 4px;
-      background: var(--card-bg); border: 1px solid #2a2a3e;
+      background: var(--card-bg); border: 1px solid var(--border-soft);
       cursor: pointer; transition: 0.2s; font-size: 0.9em;
       position: relative;
     }
     .cal-day .day-num { font-weight: bold; font-size: 1em; }
     .cal-day .day-name { font-size: 0.65em; color: var(--text-dim); display: block; margin-top: 2px; }
-    .cal-day:hover { border-color: var(--gold); background: #252545; }
-    .cal-day.today { border-color: var(--gold); box-shadow: 0 0 8px rgba(201,168,76,0.3); position: relative; }
+    .cal-day:hover { border-color: var(--gold); background: var(--surface-hover); }
+    .cal-day.today { border-color: var(--gold); box-shadow: 0 0 8px rgba(var(--gold-rgb), 0.3); position: relative; }
     .cal-day.today::after {
       content: '●'; position: absolute; top: -2px; right: 2px;
       font-size: 8px; color: var(--gold);
     }
-    .cal-day.selected { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); border-width: 2px; }
-    .cal-day.today.selected { box-shadow: 0 0 8px rgba(201,168,76,0.3); }
+    .cal-day.selected { background: var(--sel-bg); border-color: var(--sel-border); border-width: 2px; }
+    .cal-day.today.selected { box-shadow: 0 0 8px rgba(var(--gold-rgb), 0.3); }
     .cal-day.sarbatoare { border-left: 3px solid var(--gold); }
-    .cal-day.post { border-left: 3px solid #c0392b; }
+    .cal-day.post { border-left: 3px solid var(--danger-strong); }
     .cal-day.empty { background: transparent; border: none; cursor: default; }
     .cal-day.empty:hover { border: none; }
 
     .cal-detail {
-      background: var(--card-bg); border: 1px solid #333;
+      background: var(--card-bg); border: 1px solid var(--border);
       border-radius: 6px; padding: 20px; margin-top: 10px;
     }
     .cal-detail h2 { color: var(--gold); font-size: 1.2em; margin-bottom: 8px; }
     .cal-detail .day-of-week { color: var(--text-dim); font-size: 0.9em; }
     .cal-detail .saint-name { font-size: 1.1em; margin: 10px 0; line-height: 1.6; }
     .cal-detail .saint-name a:hover { border-bottom-color: var(--gold) !important; color: var(--gold) !important; }
-    .cal-detail .fast-info { color: #e57373; font-size: 0.9em; margin: 6px 0; }
+    .cal-detail .fast-info { color: var(--danger); font-size: 0.9em; margin: 6px 0; }
     .cal-detail .sunday-info { color: var(--gold-light); font-size: 0.9em; margin: 6px 0; font-style: italic; }
     .cal-detail .sunday-gospel { color: var(--text-dim); font-size: 0.85em; margin: 4px 0; }
     .cal-detail .feast { color: var(--gold); font-weight: bold; }
 
     /* Sinaxar card */
     .sinaxar-btn {
-      background: var(--card-bg); color: var(--gold); border: 1px solid #333;
+      background: var(--card-bg); color: var(--gold); border: 1px solid var(--border);
       border-radius: 4px; padding: 6px 14px; margin-top: 12px;
       cursor: pointer; font-size: 0.85em; font-family: inherit;
       transition: 0.2s;
     }
-    .sinaxar-btn:hover { border-color: var(--gold); background: #252545; }
+    .sinaxar-btn:hover { border-color: var(--gold); background: var(--surface-hover); }
     .sinaxar-btn:disabled { opacity: 0.5; cursor: default; }
     .sinaxar-card {
-      margin-top: 14px; padding: 14px; background: rgba(0,0,0,0.2);
-      border-radius: 6px; border: 1px solid #2a2a3e;
+      margin-top: 14px; padding: 14px; background: var(--sunken-bg);
+      border-radius: 6px; border: 1px solid var(--border-soft);
       max-height: 400px; overflow-y: auto;
     }
     .sinaxar-card::-webkit-scrollbar { width: 6px; }
-    .sinaxar-card::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    .sinaxar-card::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     .sinaxar-img {
       float: right; max-width: 120px; height: auto;
       margin: 0 0 10px 14px; border-radius: 4px;
-      border: 1px solid #333;
+      border: 1px solid var(--border);
     }
     .sinaxar-text {
       font-size: 0.88em; line-height: 1.7; color: var(--text);
@@ -430,7 +481,7 @@
     .cal-legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-dim); }
 
     .cal-today-banner {
-      background: rgba(201,168,76,0.08);
+      background: rgba(var(--gold-rgb), 0.08);
       border: 1px solid var(--gold);
       border-radius: 6px; padding: 12px 18px; margin-bottom: 20px;
     }
@@ -452,7 +503,7 @@
     .cal-saint-search input {
       width: 100%; padding: 10px 14px;
       background: var(--card-bg); color: var(--text);
-      border: 1px solid #333; border-radius: 6px;
+      border: 1px solid var(--border); border-radius: 6px;
       font-size: 0.9em; font-family: inherit; outline: none;
       transition: 0.2s;
     }
@@ -464,7 +515,7 @@
     }
     .cal-search-results {
       position: absolute; top: 100%; left: 0; right: 0;
-      background: var(--card-bg); border: 1px solid #333;
+      background: var(--card-bg); border: 1px solid var(--border);
       border-top: none; border-radius: 0 0 6px 6px;
       max-height: 260px; overflow-y: auto;
       z-index: 10; display: none;
@@ -472,12 +523,12 @@
     .cal-search-results.open { display: block; }
     .cal-search-result-item {
       padding: 10px 14px; cursor: pointer;
-      border-bottom: 1px solid #2a2a3e;
+      border-bottom: 1px solid var(--border-soft);
       transition: 0.15s;
     }
     .cal-search-result-item:last-child { border-bottom: none; }
     .cal-search-result-item:hover {
-      background: #252545;
+      background: var(--surface-hover);
     }
     .cal-search-result-item .date {
       color: var(--gold); font-size: 0.8em;
@@ -525,6 +576,34 @@
     .footer-linkedin::after { content: ''; position: absolute; inset: -0.7em; }
     .footer-linkedin:hover { filter: brightness(1.15); transform: translateY(-1px); }
     .footer-linkedin:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(8, 102, 195, .5); }
+  
+    /* ── Buton comutare temă (colț dreapta sus) ── */
+    header { position: relative; }
+    /* loc liber în colțul dreapta sus pentru butonul de temă */
+    header .container { padding-right: 68px; }
+    .theme-toggle {
+      position: absolute;
+      top: 14px;
+      right: 0;
+      width: 44px; height: 44px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--gold);
+      font-size: 1.2em; line-height: 1;
+      cursor: pointer;
+      box-shadow: var(--theme-shadow);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .theme-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    @media (hover: hover) {
+      .theme-toggle:hover { border-color: var(--gold); background: var(--surface-hover); }
+    }
+    @media (max-width: 700px) {
+      .theme-toggle { top: 10px; right: 10px; width: 40px; height: 40px; font-size: 1.05em; }
+      header .container { padding-right: 58px; }
+    }
   </style>
 </head>
 <body>
@@ -548,7 +627,9 @@
         <div class="suggestions" id="suggestions"></div>
       </div>
     </div>
-  </header>
+    <button class="theme-toggle" id="themeToggle" type="button"
+              aria-label="Comută tema luminos/întunecat" title="Comută tema luminos/întunecat">☀️</button>
+      </header>
 
   <main class="container" id="app">
     <div id="loadingOverlay">
@@ -1565,5 +1646,36 @@
     // ─── Initial Render ──────────────────────────────────────
     render();
   </script>
+<script>
+  (function(){
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    var root = document.documentElement;
+    function current() {
+      var saved = null;
+      try { saved = localStorage.getItem('bible-theme'); } catch(e){}
+      if (saved === 'light' || saved === 'dark') return saved;
+      return 'dark';   // implicit: tema actuală; vizitatorul alege explicit luminos
+    }
+    function apply(theme) {
+      if (theme === 'light') root.setAttribute('data-theme', 'light');
+      else root.removeAttribute('data-theme');
+      var light = theme === 'light';
+      btn.textContent = light ? '🌙' : '☀️';
+      btn.setAttribute('title', light ? 'Comută pe modul întunecat' : 'Comută pe modul luminos');
+      btn.setAttribute('aria-label', light ? 'Comută pe modul întunecat' : 'Comută pe modul luminos');
+      btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', light ? '#faf6ec' : '#12121f');
+      btn.style.opacity = '1';
+    }
+    apply(current());
+    btn.addEventListener('click', function(){
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('bible-theme', next); } catch(e){}
+      apply(next);
+    });
+  })();
+</script>
 </body>
 </html>
